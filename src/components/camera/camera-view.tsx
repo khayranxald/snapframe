@@ -20,18 +20,18 @@ interface CameraViewProps {
 
 export function CameraView({ template, onComplete, onBack }: CameraViewProps) {
   const camera = useCamera();
-
   const capture = useCaptureSequence({
     template,
     onCapture: camera.capturePhoto,
     onComplete,
   });
 
+  // Tidak paksa aspectRatio — biarkan browser pilih resolusi terbaik
+  // Ini mencegah foto gepeng karena constraint yang konflik
   const videoConstraints = {
     facingMode: camera.facingMode,
     width: { ideal: 1920 },
     height: { ideal: 1080 },
-    aspectRatio: { ideal: 16 / 9 },
   };
 
   useEffect(() => {
@@ -48,7 +48,11 @@ export function CameraView({ template, onComplete, onBack }: CameraViewProps) {
         {camera.isReady && (
           <motion.div
             className="absolute top-0 left-0 right-0 z-20 flex items-center justify-between px-4"
-            style={{ paddingTop: "max(env(safe-area-inset-top), 14px)", paddingBottom: "14px", background: "linear-gradient(to bottom, rgba(0,0,0,0.65), transparent)" }}
+            style={{
+              paddingTop: "max(env(safe-area-inset-top), 14px)",
+              paddingBottom: "14px",
+              background: "linear-gradient(to bottom, rgba(0,0,0,0.65), transparent)",
+            }}
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
@@ -63,7 +67,6 @@ export function CameraView({ template, onComplete, onBack }: CameraViewProps) {
               <span className="text-[12px] font-semibold text-white">{template.name}</span>
             </div>
 
-            {/* Recording dot */}
             <div className="w-9 h-9 flex items-center justify-center">
               <motion.div className="w-2.5 h-2.5 rounded-full bg-red-500" animate={{ opacity: [1, 0.3, 1] }} transition={{ duration: 1.5, repeat: Infinity }} style={{ boxShadow: "0 0 6px rgba(255,0,0,0.8)" }} />
             </div>
@@ -71,7 +74,7 @@ export function CameraView({ template, onComplete, onBack }: CameraViewProps) {
         )}
       </AnimatePresence>
 
-      {/* Camera area */}
+      {/* Camera content */}
       <div className="flex-1 flex flex-col">
         {(camera.status === "idle" || camera.status === "denied" || camera.status === "error") && (
           <div className="flex-1 flex items-center justify-center p-6" style={{ background: "linear-gradient(135deg,#080c14,#0d1220)" }}>
@@ -85,7 +88,19 @@ export function CameraView({ template, onComplete, onBack }: CameraViewProps) {
           </div>
         )}
 
-        <div className="relative flex-1" style={{ display: camera.status === "idle" || camera.status === "denied" || camera.status === "error" ? "none" : "flex", flexDirection: "column" }}>
+        <div
+          className="relative flex-1"
+          style={{
+            display: camera.status === "idle" || camera.status === "denied" || camera.status === "error" ? "none" : "flex",
+            flexDirection: "column",
+          }}
+        >
+          {/* Webcam element
+              screenshotFormat: jpeg untuk ukuran kecil
+              screenshotQuality: 0.92 — kualitas bagus tapi tidak terlalu besar
+              TIDAK ada forceScreenshotSourceSize — biarkan ambil ukuran asli stream
+              TIDAK ada width/height di getScreenshot — biarkan proporsional
+          */}
           <Webcam
             ref={camera.webcamRef}
             className="absolute inset-0 w-full h-full object-cover"
@@ -96,7 +111,6 @@ export function CameraView({ template, onComplete, onBack }: CameraViewProps) {
             screenshotFormat="image/jpeg"
             screenshotQuality={0.92}
             audio={false}
-            forceScreenshotSourceSize
           />
 
           {/* Capture overlays */}
@@ -111,23 +125,28 @@ export function CameraView({ template, onComplete, onBack }: CameraViewProps) {
             isSequence={capture.isSequence}
           />
 
-          {/* Template frame border */}
+          {/* Frame border */}
           {camera.isReady && <div className="absolute inset-0 pointer-events-none z-10" style={{ boxShadow: `inset 0 0 0 2px ${template.colors.accent}35` }} />}
 
-          {/* Captured thumbnails bottom left */}
+          {/* Thumbnails */}
           {capture.photos.length > 0 && !capture.isSequence && camera.isReady && (
             <div className="absolute bottom-28 left-4 z-20 flex gap-1.5">
               {capture.photos.map((photo, i) => (
                 <motion.div
                   key={i}
-                  className="w-10 h-10 rounded-[6px] overflow-hidden border"
-                  style={{ borderColor: template.colors.accent + "60" }}
+                  className="rounded-[6px] overflow-hidden border"
+                  style={{
+                    width: 40,
+                    height: 40,
+                    borderColor: `${template.colors.accent}60`,
+                    flexShrink: 0,
+                  }}
                   initial={{ scale: 0, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
                   transition={{ type: "spring", stiffness: 400, damping: 25 }}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={photo} alt={`foto ${i + 1}`} className="w-full h-full object-cover" />
+                  <img src={photo} alt={`foto ${i + 1}`} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                 </motion.div>
               ))}
             </div>
@@ -140,7 +159,11 @@ export function CameraView({ template, onComplete, onBack }: CameraViewProps) {
         {camera.isReady && (
           <motion.div
             className="absolute bottom-0 left-0 right-0 z-20 px-6"
-            style={{ paddingBottom: "max(env(safe-area-inset-bottom), 28px)", paddingTop: "28px", background: "linear-gradient(to top, rgba(0,0,0,0.75), transparent)" }}
+            style={{
+              paddingBottom: "max(env(safe-area-inset-bottom), 28px)",
+              paddingTop: "28px",
+              background: "linear-gradient(to top, rgba(0,0,0,0.75), transparent)",
+            }}
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 30 }}

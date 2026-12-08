@@ -7,8 +7,14 @@
  * and premium visual effects
  */
 import { motion, AnimatePresence } from "framer-motion";
-import { Camera, Film, Layers, Tag, CheckCircle2, Crown, Sparkles, ArrowRight, Download, Clock, Grid3x3 } from "lucide-react";
+import { Camera, Film, Layers, CheckCircle2, Crown, Sparkles, ArrowRight, Grid3x3 } from "lucide-react";
 import { type PhotoboothTemplate, LAYOUT_LABELS, FILTER_LABELS } from "@/data/templates";
+import NewspaperTemplate from "@/components/templates/NewspaperTemplate";
+import RiskItAllNewspaperTemplate from "@/components/templates/RiskItAllNewspaperTemplate";
+import MovieLoveTicketTemplate from "@/components/templates/MovieLoveTicketTemplate";
+import { RISK_IT_ALL_NEWSPAPER } from "@/data/risk-it-all-newspaper";
+import { MOMENTS_NEWSPAPER } from "@/data/newspaper";
+import { MOVIE_LOVE_TICKET } from "@/data/movie-love-ticket";
 import { cn } from "@/lib/utils";
 
 interface TemplatePreviewProps {
@@ -213,6 +219,102 @@ export function TemplatePreview({ template, onConfirm }: TemplatePreviewProps) {
    ═══════════════════════════════════════════════════════ */
 function MockPhotoStrip({ template }: { template: PhotoboothTemplate }) {
   const { colors, layout, photoCount, frame } = template;
+
+  if (layout === "newspaper") {
+    const previewWidth = 270;
+    const scale = previewWidth / MOMENTS_NEWSPAPER.canvas.width;
+    const previewHeight = Math.round(MOMENTS_NEWSPAPER.canvas.height * scale);
+
+    return (
+      <motion.div
+        className="relative rounded-2xl overflow-hidden select-none"
+        style={{
+          width: `${previewWidth}px`,
+          height: `${previewHeight}px`,
+          background: "#651923",
+          boxShadow: `0 30px 60px rgba(0,0,0,0.4), 0 0 0 1px ${colors.accent}30, 0 0 0 3px ${colors.accent}10`,
+        }}
+        whileHover={{ scale: 1.02 }}
+        transition={{ duration: 0.3 }}
+      >
+        <div
+          className="pointer-events-none"
+          style={{
+            width: `${MOMENTS_NEWSPAPER.canvas.width}px`,
+            height: `${MOMENTS_NEWSPAPER.canvas.height}px`,
+            transform: `scale(${scale})`,
+            transformOrigin: "top left",
+          }}
+        >
+          <NewspaperTemplate photos={[]} config={MOMENTS_NEWSPAPER} />
+        </div>
+      </motion.div>
+    );
+  }
+
+  if (layout === "risk-it-all-newspaper") {
+    const previewWidth = 270;
+    const scale = previewWidth / RISK_IT_ALL_NEWSPAPER.canvas.width;
+    const previewHeight = Math.round(RISK_IT_ALL_NEWSPAPER.canvas.height * scale);
+
+    return (
+      <motion.div
+        className="relative rounded-2xl overflow-hidden select-none"
+        style={{
+          width: `${previewWidth}px`,
+          height: `${previewHeight}px`,
+          background: "#f4f1ea",
+          boxShadow: `0 30px 60px rgba(0,0,0,0.4), 0 0 0 1px ${colors.accent}30, 0 0 0 3px ${colors.accent}10`,
+        }}
+        whileHover={{ scale: 1.02 }}
+        transition={{ duration: 0.3 }}
+      >
+        <div
+          className="pointer-events-none"
+          style={{
+            width: `${RISK_IT_ALL_NEWSPAPER.canvas.width}px`,
+            height: `${RISK_IT_ALL_NEWSPAPER.canvas.height}px`,
+            transform: `scale(${scale})`,
+            transformOrigin: "top left",
+          }}
+        >
+          <RiskItAllNewspaperTemplate photos={[]} config={RISK_IT_ALL_NEWSPAPER} />
+        </div>
+      </motion.div>
+    );
+  }
+
+  if (layout === "movie-love-ticket") {
+    const previewWidth = 270;
+    const scale = previewWidth / MOVIE_LOVE_TICKET.canvas.width;
+    const previewHeight = Math.round(MOVIE_LOVE_TICKET.canvas.height * scale);
+
+    return (
+      <motion.div
+        className="relative rounded-2xl overflow-hidden select-none"
+        style={{
+          width: `${previewWidth}px`,
+          height: `${previewHeight}px`,
+          background: "#2b538a",
+          boxShadow: `0 30px 60px rgba(0,0,0,0.4), 0 0 0 1px ${colors.accent}30, 0 0 0 3px ${colors.accent}10`,
+        }}
+        whileHover={{ scale: 1.02 }}
+        transition={{ duration: 0.3 }}
+      >
+        <div
+          className="pointer-events-none"
+          style={{
+            width: `${MOVIE_LOVE_TICKET.canvas.width}px`,
+            height: `${MOVIE_LOVE_TICKET.canvas.height}px`,
+            transform: `scale(${scale})`,
+            transformOrigin: "top left",
+          }}
+        >
+          <MovieLoveTicketTemplate photos={[]} config={MOVIE_LOVE_TICKET} />
+        </div>
+      </motion.div>
+    );
+  }
 
   const isStrip = layout === "strip-1x4";
   const isGrid = layout === "strip-2x2";

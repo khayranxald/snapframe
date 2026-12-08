@@ -3,7 +3,11 @@
  * 📍 src/data/templates.ts
  */
 
-export type TemplateLayout = "strip-1x4" | "strip-2x2" | "cinematic-3" | "single" | "collage-5";
+import { getMovieLoveTicketPhotoCount, MOVIE_LOVE_TICKET } from "./movie-love-ticket";
+import { getNewspaperPhotoCount, MOMENTS_NEWSPAPER } from "./newspaper";
+import { getRiskItAllPhotoCount, RISK_IT_ALL_NEWSPAPER } from "./risk-it-all-newspaper";
+
+export type TemplateLayout = "strip-1x4" | "strip-2x2" | "cinematic-3" | "single" | "collage-5" | "newspaper" | "risk-it-all-newspaper" | "movie-love-ticket";
 
 export type PhotoFilter = "none" | "noir" | "warm" | "cool" | "vivid" | "fade" | "neon-pop";
 
@@ -143,6 +147,69 @@ export const TEMPLATES: PhotoboothTemplate[] = [
     isNew: true,
     tags: ["bold", "concert", "merah"],
   },
+  {
+    id: "moments-newspaper",
+    name: MOMENTS_NEWSPAPER.masthead,
+    tagline: "Klasik & Editorial",
+    layout: "newspaper",
+    photoCount: getNewspaperPhotoCount(MOMENTS_NEWSPAPER),
+    colors: {
+      bg: "#651923",
+      accent: "#f5eddb",
+      accentLight: "#fff8eb",
+      accentDark: "#3b0c12",
+      text: "#f5eddb",
+      cardGlow: "rgba(245,237,219,0.35)",
+      gradient: { from: "#3b0c12", via: "#651923", to: "#8d2432" },
+    },
+    frame: { style: "classic", borderWidth: 2, cornerRadius: 0, padding: 16, showDate: true, showLogo: true },
+    filter: "none",
+    isPremium: false,
+    isNew: true,
+    tags: ["koran", "editorial", "vintage", "moments"],
+  },
+  {
+    id: "risk-it-all-newspaper",
+    name: "Risk It All",
+    tagline: "Klasik & Broadsheet",
+    layout: "risk-it-all-newspaper",
+    photoCount: getRiskItAllPhotoCount(RISK_IT_ALL_NEWSPAPER),
+    colors: {
+      bg: "#f4f1ea",
+      accent: "#181818",
+      accentLight: "#444444",
+      accentDark: "#000000",
+      text: "#141414",
+      cardGlow: "rgba(255,255,255,0.25)",
+      gradient: { from: "#2b2b2b", via: "#181818", to: "#000000" },
+    },
+    frame: { style: "classic", borderWidth: 2, cornerRadius: 0, padding: 12, showDate: true, showLogo: true },
+    filter: "none",
+    isPremium: false,
+    isNew: true,
+    tags: ["koran", "broadsheet", "2-foto", "snapmanner"],
+  },
+  {
+    id: "movie-love-ticket",
+    name: MOVIE_LOVE_TICKET.scriptTitle,
+    tagline: "Tiket Bioskop & Retro",
+    layout: "movie-love-ticket",
+    photoCount: getMovieLoveTicketPhotoCount(MOVIE_LOVE_TICKET),
+    colors: {
+      bg: "#2b538a",
+      accent: "#7d231d",
+      accentLight: "#fbf5e8",
+      accentDark: "#1c3860",
+      text: "#fbf5e8",
+      cardGlow: "rgba(43,83,138,0.45)",
+      gradient: { from: "#1c3860", via: "#2b538a", to: "#7d231d" },
+    },
+    frame: { style: "classic", borderWidth: 2, cornerRadius: 0, padding: 12, showDate: true, showLogo: true },
+    filter: "none",
+    isPremium: false,
+    isNew: true,
+    tags: ["tiket", "bioskop", "retro", "khyran"],
+  },
 ];
 
 export function getTemplateById(id: string): PhotoboothTemplate | undefined {
@@ -152,6 +219,7 @@ export function getTemplateById(id: string): PhotoboothTemplate | undefined {
 export function getFreeTemplates(): PhotoboothTemplate[] {
   return TEMPLATES.filter((t) => !t.isPremium);
 }
+
 export function getPremiumTemplates(): PhotoboothTemplate[] {
   return TEMPLATES.filter((t) => t.isPremium);
 }
@@ -162,6 +230,9 @@ export const LAYOUT_LABELS: Record<TemplateLayout, string> = {
   "cinematic-3": "Sinematik",
   single: "Single",
   "collage-5": "Kolase",
+  newspaper: "Koran 2 Lembar",
+  "risk-it-all-newspaper": "Koran 2 Foto",
+  "movie-love-ticket": "Tiket 4 Foto",
 };
 
 export const FILTER_LABELS: Record<PhotoFilter, string> = {

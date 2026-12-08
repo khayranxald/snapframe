@@ -1,9 +1,16 @@
 "use client";
 // 📍 src/components/photobooth/template-card.tsx
 
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Check, Crown, Sparkles, Eye } from "lucide-react";
 import { type PhotoboothTemplate, LAYOUT_LABELS } from "@/data/templates";
+import NewspaperTemplate from "@/components/templates/NewspaperTemplate";
+import RiskItAllNewspaperTemplate from "@/components/templates/RiskItAllNewspaperTemplate";
+import MovieLoveTicketTemplate from "@/components/templates/MovieLoveTicketTemplate";
+import { MOMENTS_NEWSPAPER } from "@/data/newspaper";
+import { RISK_IT_ALL_NEWSPAPER } from "@/data/risk-it-all-newspaper";
+import { MOVIE_LOVE_TICKET } from "@/data/movie-love-ticket";
 import { cn } from "@/lib/utils";
 
 interface TemplateCardProps {
@@ -16,11 +23,11 @@ interface TemplateCardProps {
 }
 
 export function TemplateCard({ template, isSelected, isHovered, onClick, onHover, index }: TemplateCardProps) {
-  const { colors, frame, layout } = template;
+  const { colors, layout } = template;
 
   return (
     <motion.button
-      className="relative flex-shrink-0 cursor-pointer group"
+      className="relative flex-shrink-0 cursor-pointer group text-left"
       style={{ width: 180 }}
       onClick={onClick}
       onHoverStart={() => onHover(template.id)}
@@ -203,7 +210,7 @@ export function TemplateCard({ template, isSelected, isHovered, onClick, onHover
         {/* Hover overlay with quick preview text */}
         <AnimatePresence>
           {isHovered && !isSelected && (
-            <motion.div className="absolute inset-0 rounded-3xl flex items-center justify-center backdrop-blur-sm bg-black/30" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
+            <motion.div className="absolute inset-0 rounded-3xl flex items-center justify-center backdrop-blur-sm bg-black/30 z-10" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
               <motion.div
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-full backdrop-blur-md"
                 style={{ background: "rgba(0,0,0,0.6)", border: "1px solid rgba(255,255,255,0.2)" }}
@@ -222,9 +229,156 @@ export function TemplateCard({ template, isSelected, isHovered, onClick, onHover
   );
 }
 
+function NewspaperCardPreview() {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(154 / MOMENTS_NEWSPAPER.canvas.width);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const updateScale = () => {
+      if (el.clientWidth > 0) {
+        setScale(el.clientWidth / MOMENTS_NEWSPAPER.canvas.width);
+      }
+    };
+
+    updateScale();
+    const observer = new ResizeObserver(updateScale);
+    observer.observe(el);
+
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div
+      ref={containerRef}
+      className="w-full rounded-2xl overflow-hidden relative select-none pointer-events-none"
+      style={{
+        aspectRatio: `${MOMENTS_NEWSPAPER.canvas.width} / ${MOMENTS_NEWSPAPER.canvas.height}`,
+        background: MOMENTS_NEWSPAPER.canvas ? "#651923" : undefined,
+        boxShadow: "inset 0 1px 2px rgba(255,255,255,0.05)",
+      }}
+    >
+      <div
+        style={{
+          width: MOMENTS_NEWSPAPER.canvas.width,
+          height: MOMENTS_NEWSPAPER.canvas.height,
+          transform: `scale(${scale})`,
+          transformOrigin: "top left",
+        }}
+      >
+        <NewspaperTemplate photos={[]} config={MOMENTS_NEWSPAPER} />
+      </div>
+    </div>
+  );
+}
+
+function RiskItAllNewspaperCardPreview() {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(154 / RISK_IT_ALL_NEWSPAPER.canvas.width);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const updateScale = () => {
+      if (el.clientWidth > 0) {
+        setScale(el.clientWidth / RISK_IT_ALL_NEWSPAPER.canvas.width);
+      }
+    };
+
+    updateScale();
+    const observer = new ResizeObserver(updateScale);
+    observer.observe(el);
+
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div
+      ref={containerRef}
+      className="w-full rounded-2xl overflow-hidden relative select-none pointer-events-none"
+      style={{
+        aspectRatio: `${RISK_IT_ALL_NEWSPAPER.canvas.width} / ${RISK_IT_ALL_NEWSPAPER.canvas.height}`,
+        background: "#f4f1ea",
+        boxShadow: "inset 0 1px 2px rgba(255,255,255,0.05)",
+      }}
+    >
+      <div
+        style={{
+          width: RISK_IT_ALL_NEWSPAPER.canvas.width,
+          height: RISK_IT_ALL_NEWSPAPER.canvas.height,
+          transform: `scale(${scale})`,
+          transformOrigin: "top left",
+        }}
+      >
+        <RiskItAllNewspaperTemplate photos={[]} config={RISK_IT_ALL_NEWSPAPER} />
+      </div>
+    </div>
+  );
+}
+
+function MovieLoveTicketCardPreview() {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(154 / MOVIE_LOVE_TICKET.canvas.width);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const updateScale = () => {
+      if (el.clientWidth > 0) {
+        setScale(el.clientWidth / MOVIE_LOVE_TICKET.canvas.width);
+      }
+    };
+
+    updateScale();
+    const observer = new ResizeObserver(updateScale);
+    observer.observe(el);
+
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div
+      ref={containerRef}
+      className="w-full rounded-2xl overflow-hidden relative select-none pointer-events-none"
+      style={{
+        aspectRatio: `${MOVIE_LOVE_TICKET.canvas.width} / ${MOVIE_LOVE_TICKET.canvas.height}`,
+        background: "#2b538a",
+        boxShadow: "inset 0 1px 2px rgba(255,255,255,0.05)",
+      }}
+    >
+      <div
+        style={{
+          width: MOVIE_LOVE_TICKET.canvas.width,
+          height: MOVIE_LOVE_TICKET.canvas.height,
+          transform: `scale(${scale})`,
+          transformOrigin: "top left",
+        }}
+      >
+        <MovieLoveTicketTemplate photos={[]} config={MOVIE_LOVE_TICKET} />
+      </div>
+    </div>
+  );
+}
+
 function PhotoSlotsPreview({ template, isSelected, isHovered }: { template: PhotoboothTemplate; isSelected: boolean; isHovered: boolean }) {
   const { colors, layout, photoCount } = template;
   const intensity = isSelected ? 0.85 : isHovered ? 0.65 : 0.4;
+
+  if (layout === "newspaper") {
+    return <NewspaperCardPreview />;
+  }
+
+  if (layout === "risk-it-all-newspaper") {
+    return <RiskItAllNewspaperCardPreview />;
+  }
+
+  if (layout === "movie-love-ticket") {
+    return <MovieLoveTicketCardPreview />;
+  }
 
   const slotStyle = {
     background: `linear-gradient(135deg, ${colors.accent}1A, ${colors.accentDark}12)`,
